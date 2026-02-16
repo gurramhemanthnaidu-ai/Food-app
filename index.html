@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Ordering App</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:0;
+    background:#f5f5f5;
+}
+
+/* LOGIN */
+.box{
+    width:90%;
+    max-width:400px;
+    background:white;
+    padding:25px;
+    margin:80px auto;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+input,button{
+    width:90%;
+    padding:12px;
+    margin:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+button{
+    background:#ff5722;
+    color:white;
+    border:none;
+    font-weight:bold;
+}
+
+/* MENU */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    background:white;
+    font-size:20px;
+    font-weight:bold;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.foodCard{
+    background:white;
+    margin:15px;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.foodCard img{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+}
+
+.foodInfo{
+    padding:12px;
+}
+
+.foodName{
+    font-size:18px;
+    font-weight:bold;
+}
+
+.foodDesc{
+    font-size:13px;
+    color:gray;
+    margin:6px 0 10px;
+}
+
+.foodBottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.qtyBtn{
+    padding:5px 10px;
+    margin:3px;
+    border-radius:6px;
+    border:none;
+    background:#ff5722;
+    color:white;
+}
+
+.cartBtn{
+    width:90%;
+    margin:20px auto;
+    display:block;
+}
+
+.hide{display:none;}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="box">
+<h2>🍔 Food App Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="error" style="color:red"></p>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="hide">
+
+<div class="header">
+Food Menu
+<div onclick="toggleOptions()">⋮</div>
+</div>
+
+<div id="options" class="hide" style="background:white;padding:10px;margin:10px;border-radius:8px;">
+<p onclick="logout()">Logout</p>
+</div>
+
+<!-- BURGER -->
+<div class="foodCard">
+<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd">
+<div class="foodInfo">
+<div class="foodName">Burger</div>
+<div class="foodDesc">Juicy grilled chicken burger with cheese & veggies</div>
+<div class="foodBottom">
+<span>₹120</span>
+<button onclick="addToCart('Burger',120)">Add</button>
+</div>
+</div>
+</div>
+
+<!-- PIZZA -->
+<div class="foodCard">
+<img src="https://images.unsplash.com/photo-1548365328-9f547fb0953d">
+<div class="foodInfo">
+<div class="foodName">Pizza</div>
+<div class="foodDesc">Loaded cheese pizza with fresh toppings</div>
+<div class="foodBottom">
+<span>₹250</span>
+<button onclick="addToCart('Pizza',250)">Add</button>
+</div>
+</div>
+</div>
+
+<!-- FRIED RICE -->
+<div class="foodCard">
+<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d">
+<div class="foodInfo">
+<div class="foodName">Fried Rice</div>
+<div class="foodDesc">Hot veg fried rice with spicy masala flavour</div>
+<div class="foodBottom">
+<span>₹150</span>
+<button onclick="addToCart('Fried Rice',150)">Add</button>
+</div>
+</div>
+</div>
+
+<!-- SHAWARMA -->
+<div class="foodCard">
+<img src="https://images.unsplash.com/photo-1604909052743-94e838986d24">
+<div class="foodInfo">
+<div class="foodName">Shawarma</div>
+<div class="foodDesc">Arabic style shawarma with creamy sauce</div>
+<div class="foodBottom">
+<span>₹180</span>
+<button onclick="addToCart('Shawarma',180)">Add</button>
+</div>
+</div>
+</div>
+
+<button class="cartBtn" onclick="openCart()">Go To Cart</button>
+</div>
+
+<!-- CART -->
+<div id="cartPage" class="box hide">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button onclick="goCheckout()">Checkout</button>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkoutPage" class="box hide">
+<h2>Delivery Details</h2>
+<input id="fname" placeholder="First Name">
+<input id="lname" placeholder="Last Name">
+<input id="address" placeholder="Address">
+<button onclick="placeOrder()">Place Order</button>
+<p id="cerror" style="color:red"></p>
+</div>
+
+<!-- SUCCESS -->
+<div id="successPage" class="box hide">
+<h2>✅ Order Successful!</h2>
+<p>Your food will arrive soon 🍕</p>
+</div>
+
+<script>
+
+let cart=[];
+
+/* LOGIN */
+function login(){
+let u=document.getElementById("user").value.trim().toLowerCase();
+let p=document.getElementById("pass").value.trim();
+
+if(u=="admin" && p=="1234"){
+document.getElementById("login").classList.add("hide");
+document.getElementById("menu").classList.remove("hide");
+document.getElementById("error").innerText="";
+}
+else{
+document.getElementById("error").innerText="Invalid login";
+}
+}
+
+/* 3 DOT MENU */
+function toggleOptions(){
+document.getElementById("options").classList.toggle("hide");
+}
+
+/* LOGOUT */
+function logout(){
+cart=[];
+document.getElementById("menu").classList.add("hide");
+document.getElementById("login").classList.remove("hide");
+}
+
+/* ADD TO CART */
+function addToCart(name,price){
+let item=cart.find(i=>i.name===name);
+if(item) item.qty++;
+else cart.push({name,price,qty:1});
+alert(name+" added to cart");
+}
+
+/* OPEN CART */
+function openCart(){
+document.getElementById("menu").classList.add("hide");
+document.getElementById("cartPage").classList.remove("hide");
+displayCart();
+}
+
+/* DISPLAY CART */
+function displayCart(){
+let totalPrice=0;
+let cartDiv=document.getElementById("cartItems");
+cartDiv.innerHTML="";
+
+cart.forEach(item=>{
+totalPrice+=item.price*item.qty;
+
+cartDiv.innerHTML+=`
+<div>
+<b>${item.name}</b> ₹${item.price} x ${item.qty}<br>
+<button class="qtyBtn" onclick="changeQty('${item.name}',-1)">-</button>
+<button class="qtyBtn" onclick="changeQty('${item.name}',1)">+</button>
+<hr>
+</div>`;
+});
+
+document.getElementById("total").innerText="Total: ₹"+totalPrice;
+}
+
+/* CHANGE QUANTITY */
+function changeQty(name,val){
+let item=cart.find(i=>i.name===name);
+item.qty+=val;
+if(item.qty<=0) cart=cart.filter(i=>i.name!==name);
+displayCart();
+}
+
+/* CHECKOUT */
+function goCheckout(){
+if(cart.length==0){alert("Cart empty");return;}
+document.getElementById("cartPage").classList.add("hide");
+document.getElementById("checkoutPage").classList.remove("hide");
+}
+
+/* PLACE ORDER */
+function placeOrder(){
+let f=document.getElementById("fname").value;
+let l=document.getElementById("lname").value;
+let a=document.getElementById("address").value;
+
+if(f==""||l==""||a==""){
+document.getElementById("cerror").innerText="Fill all details";
+return;
+}
+
+document.getElementById("checkoutPage").classList.add("hide");
+document.getElementById("successPage").classList.remove("hide");
+}
+
+</script>
